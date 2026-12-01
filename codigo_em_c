@@ -1,0 +1,49 @@
+#include <stdio.h>
+
+void merge(int v[], int a, int m, int b) {
+    int i = a;
+    int j = m + 1;
+
+    while (i < j && j <= b) {
+        if (v[i] <= v[j]) {
+            i++;
+        } else {
+            int k = j;
+
+            while (k > i) {
+                int aux = v[k];
+                v[k] = v[k - 1];
+                v[k - 1] = aux;
+                k--;
+            }
+
+            i++;
+            j++;
+        }
+    }
+}
+
+void merge_sort(int v[], int a, int b) {
+    if (a >= b)
+        return;
+
+    int m = (a + b) / 2;
+
+    merge_sort(v, a, m);
+    merge_sort(v, m + 1, b);
+
+    merge(v, a, m, b);
+}
+
+int main() {
+    int v[] = {38, 27, 43, 3, 9, 82, 10};
+    int n = sizeof(v) / sizeof(v[0]);
+
+    merge_sort(v, 0, n - 1);
+
+    for (int i = 0; i < n; i++) {
+        printf("%d ", v[i]);
+    }
+
+    return 0;
+}
