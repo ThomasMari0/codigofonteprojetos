@@ -1,0 +1,120 @@
+# a0 = vetor
+# a1 = esquerda
+# a2 = direita
+
+mergesort:
+    addi $sp, $sp, -24
+    sw $ra, 20($sp)
+    sw $fp, 16($sp)
+    sw $a0, 12($sp)
+    sw $a1, 8($sp)
+    sw $a2, 4($sp)
+    sw $s0, 0($sp)
+
+    move $fp, $sp
+
+    # Caso base
+    bge $a1, $a2, fim
+
+    # meio = (esq + dir) / 2
+    add $t0, $a1, $a2
+    li $t1, 2
+    div $t0, $t1
+    mflo $s0
+
+    # mergesort(v, esq, meio)
+    lw $a0, 12($fp)
+    lw $a1, 8($fp)
+    move $a2, $s0
+    jal mergesort
+
+    # mergesort(v, meio+1, dir)
+    lw $a0, 12($fp)
+    addi $a1, $s0, 1
+    lw $a2, 4($fp)
+    jal mergesort
+
+    # merge(v, esq, meio, dir)
+    lw $a0, 12($fp)
+    lw $a1, 8($fp)
+    move $a2, $s0
+    lw $a3, 4($fp)
+    jal merge
+
+fim:
+    move $sp, $fp
+    lw $s0, 0($sp)
+    lw $a2, 4($sp)
+    lw $a1, 8($sp)
+    lw $a0, 12($sp)
+    lw $fp, 16($sp)
+    lw $ra, 20($sp)
+    addi $sp, $sp, 24
+    jr $ra
+
+
+# a0 = vetor
+# a1 = esquerda
+# a2 = meio
+# a3 = direita
+
+merge:
+    move $t0, $a1
+    addi $t1, $a2, 1
+
+while1:
+    addi $t7, $a3, 1
+    beq $t0, $t1, endwhile1
+    beq $t1, $t7, endwhile1
+
+    # Carregar v[i]
+    sll $t2, $t0, 2
+    add $t2, $t2, $a0
+    lw $t2, 0($t2)
+
+    # Carregar v[j]
+    sll $t3, $t1, 2
+    add $t3, $t3, $a0
+    lw $t3, 0($t3)
+
+    # if (v[j] < v[i])
+    slt $t7, $t3, $t2
+    bne $t7, $zero, else
+
+    addi $t0, $t0, 1
+    j endelse
+
+else:
+    move $t4, $t1
+
+while2:
+    beq $t4, $t0, endwhile2
+
+    addi $t7, $t4, -1
+
+    sll $t2, $t4, 2
+    add $t2, $t2, $a0
+    lw $t3, 0($t2)
+
+    sll $t5, $t7, 2
+    add $t5, $t5, $a0
+    lw $t6, 0($t5)
+
+    # Troca dos elementos
+    move $t7, $t3
+    sw $t6, 0($t2)
+    sw $t7, 0($t5)
+
+    addi $t4, $t4, -1
+    j while2
+
+endwhile2:
+    addi $t0, $t0, 1
+    addi $t1, $t1, 1
+
+endelse:
+    j while1
+
+endwhile1:
+    jr $ra
+
